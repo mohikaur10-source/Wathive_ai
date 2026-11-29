@@ -73,7 +73,6 @@ Built by a collaborative group of University of Waterloo students across differe
 
 * **Armin Zubair**
 * **Isha Saxena**
-* **Vanshika Bansal**
 * **Mohi Kambo**
 * **Elleena Dowlatram**
 * **Lakshmi Muralidhar**

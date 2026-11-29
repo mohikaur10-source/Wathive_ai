@@ -1,11 +1,17 @@
 import { WusaStoredEvent } from './types.js';
 import { sanitizeHttpUrl, stripHtmlToText, capString } from './htmlParser.js';
+import {
+  inferEventCategories,
+  inferEventFaculties,
+  inferOrganizerType
+} from '../src/utils/eventClassification.js';
+import type { EventCategory, OrganizerType } from '../src/types/index.js';
 
 /**
  * Known Waterloo venues to coordinates lookup
  */
 const KNOWN_COORDINATES: Array<{ pattern: RegExp; coords: { lat: number; lng: number } }> = [
-  { pattern: /\b(slc|student life centre|great hall|black and gold|mates)\b/i, coords: { lat: 43.47175, lng: -80.54535 } },
+  { pattern: /\b(slc|student life centre|great hall|black and gold|mates|bomber)\b/i, coords: { lat: 43.47175, lng: -80.54535 } },
   { pattern: /\b(dc|davis centre|davis)\b/i, coords: { lat: 43.47290, lng: -80.54220 } },
   { pattern: /\b(pac|physical activities complex|warrior)\b/i, coords: { lat: 43.47250, lng: -80.54630 } },
   { pattern: /\b(stc|science teaching)\b/i, coords: { lat: 43.47055, lng: -80.54350 } },
@@ -30,40 +36,30 @@ export function resolveCoordinates(venueName?: string | null, address?: string |
 }
 
 /**
- * Category mapping from WUSA taxonomy to WatHive categories
+ * Category mapping from WUSA taxonomy + event text (title, description, organizer) to WatHive categories
  */
-export function mapWusaCategoryToWatHive(wusaCategory: string): {
-  category: 'Arts and culture' | 'Technology' | 'Career and networking' | 'Sports and recreation' | 'Social events' | 'Volunteering' | 'Academic workshops' | 'Research participation';
-  organizerType: 'Clubs' | 'Student societies' | 'WUSA' | 'Faculties' | 'Research studies';
+export function mapWusaCategoryToWatHive(
+  wusaCategory: string,
+  context?: { title?: string; description?: string; organizer?: string }
+): {
+  category: EventCategory;
+  inferredCategories: EventCategory[];
+  organizerType: OrganizerType;
 } {
-  const cat = (wusaCategory || '').toLowerCase();
+  const { primaryCategory, categories } = inferEventCategories({
+    title: context?.title || '',
+    description: context?.description || '',
+    organizer: context?.organizer || '',
+    rawCategory: wusaCategory || ''
+  });
 
-  if (cat.includes('mates') || cat.includes('social') || cat.includes('life') || cat.includes('gathering') || cat.includes('thrift') || cat.includes('market')) {
-    return { category: 'Social events', organizerType: 'WUSA' };
-  }
-  if (cat.includes('tech') || cat.includes('hack') || cat.includes('comput') || cat.includes('ai') || cat.includes('code')) {
-    return { category: 'Technology', organizerType: 'Clubs' };
-  }
-  if (cat.includes('career') || cat.includes('network') || cat.includes('resume') || cat.includes('co-op') || cat.includes('job') || cat.includes('advocacy') || cat.includes('election')) {
-    return { category: 'Career and networking', organizerType: 'WUSA' };
-  }
-  if (cat.includes('art') || cat.includes('music') || cat.includes('theatre') || cat.includes('dance') || cat.includes('concert') || cat.includes('film')) {
-    return { category: 'Arts and culture', organizerType: 'Clubs' };
-  }
-  if (cat.includes('sport') || cat.includes('fitness') || cat.includes('recreation') || cat.includes('yoga') || cat.includes('run') || cat.includes('hockey')) {
-    return { category: 'Sports and recreation', organizerType: 'Clubs' };
-  }
-  if (cat.includes('academic') || cat.includes('workshop') || cat.includes('conference') || cat.includes('lecture') || cat.includes('debate') || cat.includes('chess') || cat.includes('trial')) {
-    return { category: 'Academic workshops', organizerType: 'Student societies' };
-  }
-  if (cat.includes('volunteer') || cat.includes('charity') || cat.includes('fundraiser') || cat.includes('food support')) {
-    return { category: 'Volunteering', organizerType: 'Student societies' };
-  }
-  if (cat.includes('research') || cat.includes('study')) {
-    return { category: 'Research participation', organizerType: 'Research studies' };
-  }
+  const organizerType = inferOrganizerType(primaryCategory, context?.organizer, false);
 
-  return { category: 'Social events', organizerType: 'WUSA' };
+  return {
+    category: primaryCategory,
+    inferredCategories: categories,
+    organizerType
+  };
 }
 
 function getDefaultCoverImage(category: string): string {
@@ -85,7 +81,7 @@ function getDefaultCoverImage(category: string): string {
   }
 }
 
-const DIRECT_WATHIVE_CATEGORIES = new Set([
+const DIRECT_WATHIVE_CATEGORIES = new Set<EventCategory>([
   'Arts and culture',
   'Technology',
   'Career and networking',
@@ -101,11 +97,38 @@ const DIRECT_WATHIVE_CATEGORIES = new Set([
  */
 export function mapToWatHiveEventItem(stored: WusaStoredEvent): any {
   const isCommunity = stored.source === 'community_sheet' || stored.source === 'community_ics';
-  const mappedWusa = mapWusaCategoryToWatHive(stored.category);
-  const category = isCommunity && DIRECT_WATHIVE_CATEGORIES.has(stored.category)
-    ? (stored.category as ReturnType<typeof mapWusaCategoryToWatHive>['category'])
-    : mappedWusa.category;
-  const organizerType = isCommunity ? 'Clubs' : mappedWusa.organizerType;
+  const plainDescription = capString(
+    stripHtmlToText(stored.description_text || stored.description || ''),
+    10_000
+  );
+  const cleanTitle = capString(stored.title, 300);
+  const organizerName =
+    stored.organizer?.name ||
+    (isCommunity ? 'Campus Club' : 'Waterloo Undergraduate Student Association');
+
+  const explicitCommunityCategory =
+    isCommunity && DIRECT_WATHIVE_CATEGORIES.has(stored.category as EventCategory)
+      ? (stored.category as EventCategory)
+      : undefined;
+
+  const { primaryCategory, categories: inferredCategories } = inferEventCategories({
+    title: cleanTitle,
+    description: plainDescription,
+    organizer: organizerName,
+    rawCategory: stored.category,
+    explicitCategory: explicitCommunityCategory
+  });
+
+  const inferredFaculties = inferEventFaculties({
+    title: cleanTitle,
+    description: plainDescription,
+    organizer: organizerName
+  });
+
+  const category = explicitCommunityCategory || primaryCategory;
+  const organizerType = inferOrganizerType(category, organizerName, isCommunity);
+  const facultyAffiliation =
+    inferredFaculties.length === 1 ? inferredFaculties[0] : 'All Faculties';
 
   // Parse start date & time
   const [datePart, timePart] = stored.start_date.split(' ');
@@ -154,10 +177,6 @@ export function mapToWatHiveEventItem(stored: WusaStoredEvent): any {
   const safeRegUrl = isCommunity
     ? (sanitizeHttpUrl(stored.registration_url) || '')
     : (sanitizeHttpUrl(stored.registration_url) || safeOriginalUrl);
-  const plainDescription = capString(
-    stripHtmlToText(stored.description_text || stored.description || ''),
-    10_000
-  );
 
   const moderationStatus: 'approved' | 'rejected' | 'pending_review' = isCommunity
     ? (stored.approval_status === 'approved'
@@ -169,19 +188,21 @@ export function mapToWatHiveEventItem(stored: WusaStoredEvent): any {
 
   return {
     id: isCommunity ? stored.id : `wusa_${stored.id}`,
-    title: capString(stored.title, 300),
+    title: cleanTitle,
     coverImage,
-    organizer: stored.organizer?.name || (isCommunity ? 'Campus Club' : 'Waterloo Undergraduate Student Association'),
+    organizer: organizerName,
     organizerType,
     isOrganizationAccount: true,
     category,
-    facultyAffiliation: 'All Faculties',
+    inferredCategories,
+    facultyAffiliation,
+    inferredFaculties,
     description: plainDescription,
     date: datePart,
     endDate: endDatePart,
     startTime,
     endTime,
-    isOnline: !stored.venue || stored.venue.name.toLowerCase().includes('online') || stored.venue.name.toLowerCase().includes('virtual') || stored.venue.name.toLowerCase().includes('zoom'),
+    isOnline: !stored.venue || /\b(?:online|virtual|zoom|microsoft\s+teams|webinar)\b/i.test(stored.venue.name),
     location: stored.venue ? (stored.venue.room ? `${stored.venue.name} (${stored.venue.room})` : stored.venue.name) : 'University of Waterloo Campus',
     coordinates,
     venueName: stored.venue?.name || 'Waterloo Campus',
@@ -193,7 +214,7 @@ export function mapToWatHiveEventItem(stored: WusaStoredEvent): any {
     eligibility: 'Open to all University of Waterloo undergraduate students',
     registrationUrl: safeRegUrl,
     registrationDeadline: stored.registration_deadline || undefined,
-    isResearchStudy: false,
+    isResearchStudy: category === 'Research participation',
     creatorId: isCommunity ? 'system_community_collector' : 'system_wusa_collector',
     status,
     sourceVerification: isCommunity ? 'community_partner' : 'wusa_official',
@@ -202,7 +223,7 @@ export function mapToWatHiveEventItem(stored: WusaStoredEvent): any {
     utcIsoString: stored.start_utc || stored.start_iso,
     endUtcIso: stored.end_utc || stored.end_iso || undefined,
     createdAt: stored.first_imported_at,
-    
+
     // Metadata for transparency
     _wusaMeta: {
       sourceEventId: stored.id,

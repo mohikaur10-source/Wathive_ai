@@ -26,6 +26,8 @@ import {
 import {
   LOCATION_BUCKETS,
   matchesLocationBucket,
+  matchesEventCategory,
+  matchesEventFaculty,
   getFilterTagKey,
   mergeSavedAndTemporaryFilters,
   filterEventsByTags
@@ -284,42 +286,56 @@ export const FeedTab: React.FC<FeedTabProps> = ({
   );
 
   const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: dateFilteredEvents.length };
+    const pool = filterEventsByTags(
+      dateFilteredEvents,
+      effectiveFilters.filter((f) => f.type !== 'category'),
+      searchQuery
+    );
+    const counts: Record<string, number> = { all: pool.length };
     for (const cat of EVENT_CATEGORIES) {
-      counts[cat] = dateFilteredEvents.filter((e) => e.category === cat).length;
+      counts[cat] = pool.filter((e) => matchesEventCategory(e, cat)).length;
     }
     return counts;
-  }, [dateFilteredEvents]);
+  }, [dateFilteredEvents, effectiveFilters, searchQuery]);
 
   const facultyCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: dateFilteredEvents.length };
+    const pool = filterEventsByTags(
+      dateFilteredEvents,
+      effectiveFilters.filter((f) => f.type !== 'faculty'),
+      searchQuery
+    );
+    const counts: Record<string, number> = { all: pool.length };
     for (const fac of UW_FACULTIES) {
-      counts[fac] = dateFilteredEvents.filter(
-        (e) =>
-          !e.facultyAffiliation ||
-          e.facultyAffiliation === 'All Faculties' ||
-          e.facultyAffiliation === fac
-      ).length;
+      counts[fac] = pool.filter((e) => matchesEventFaculty(e, fac)).length;
     }
     return counts;
-  }, [dateFilteredEvents]);
+  }, [dateFilteredEvents, effectiveFilters, searchQuery]);
 
   const locationCounts = useMemo(() => {
+    const pool = filterEventsByTags(
+      dateFilteredEvents,
+      effectiveFilters.filter((f) => f.type !== 'location'),
+      searchQuery
+    );
     const counts: Record<string, number> = {};
     for (const loc of LOCATION_BUCKETS) {
-      counts[loc.id] = dateFilteredEvents.filter((e) => matchesLocationBucket(e, loc.id)).length;
+      counts[loc.id] = pool.filter((e) => matchesLocationBucket(e, loc.id)).length;
     }
     return counts;
-  }, [dateFilteredEvents]);
+  }, [dateFilteredEvents, effectiveFilters, searchQuery]);
 
-  const priceCounts = useMemo(
-    () => ({
-      all: dateFilteredEvents.length,
-      free: dateFilteredEvents.filter((e) => e.isFree).length,
-      paid: dateFilteredEvents.filter((e) => !e.isFree).length
-    }),
-    [dateFilteredEvents]
-  );
+  const priceCounts = useMemo(() => {
+    const pool = filterEventsByTags(
+      dateFilteredEvents,
+      effectiveFilters.filter((f) => f.type !== 'price'),
+      searchQuery
+    );
+    return {
+      all: pool.length,
+      free: pool.filter((e) => e.isFree).length,
+      paid: pool.filter((e) => !e.isFree).length
+    };
+  }, [dateFilteredEvents, effectiveFilters, searchQuery]);
 
   const datePresetSummaries = useMemo(() => {
     const presets: { id: Exclude<DateRangePreset, 'all' | 'custom'>; label: string }[] = [

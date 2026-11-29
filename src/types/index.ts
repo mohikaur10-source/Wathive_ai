@@ -239,7 +239,9 @@ export interface EventItem {
   organizerType: OrganizerType;
   isOrganizationAccount?: boolean; // Distinguish organization vs individual student organizer
   category: EventCategory;
+  inferredCategories?: EventCategory[];
   facultyAffiliation?: string;
+  inferredFaculties?: UWFaculty[];
   description: string;
   date: string; // YYYY-MM-DD
   endDate?: string; // Optional YYYY-MM-DD for multi-day events

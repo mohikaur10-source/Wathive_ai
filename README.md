@@ -1,78 +1,23 @@
-# WatHive
+🐝 WatHive
+Find a campus event. Find someone to go with.
 
-> **Meet your people.**
-> A centralized community event platform built exclusively for University of Waterloo students, combining smart event aggregation with algorithmic platonic buddy matching.
+WatHive is a working prototype our team built through the University of Waterloo × Google Futures Lab. It brings campus events into one personalized feed and helps Waterloo students meet someone who’s going to the same event.
+<!-- When a public demo is available, add a link here using [Try the WatHive prototype](URL). -->Why we built WatHive
+We interviewed 75 students about what keeps them from attending campus events. 87% said they’d skipped events because they found out too late, missed the announcement entirely, or had no one to go with.
 
-## Overview
-
-Information overload makes it hard to find the right campus events, and showing up alone can be a barrier. WatHive solves both. By leveraging automated collation engines to scrape and structure events from across campus, combined with a unique compatibility engine, WatHive helps UWaterloo students filter through the noise. Using personality-based questions, WatHive determines compatibility to perfectly match students with similar, verified peers who are already attending the same event.
-
-## Core Capabilities
-
-| Feature | Description | Core Components |
-| --- | --- | --- |
-| **Automated Aggregation** | Scrapes and structures WUSA and campus events into a centralized feed. | `wusaCollector.ts`, `htmlParser.ts`, `eventAggregationEngine.ts`
-| **Platonic Buddy Matching** | Asks personality-based questions to determine compatibility and match students with event buddies. Provides chat ice-breakers to kickstart conversations.| `compatibilityEngine.ts`, `PersonalityQuizModal.tsx`
-| **Verified UW Community** | Secure environment requiring strict University of Waterloo verification. | `UWVerificationModal.tsx`, `AdminModerationModal.tsx`
-| **Interactive Discovery** | Integrated campus mapping to visually discover live events. | `CampusEventMap.tsx`, `LocationMapPicker.tsx`
-| **Student Ecosystem** | Built-in notifications, direct messaging, and a detailed filtering system for checking events. | `CalendarNotificationsTab.tsx`, `StudentDiscountsModal.tsx`
-
-## Technical Stack
-
-| Layer | Technologies Used | Key Repository Files |
-| --- | --- | --- |
-| **Frontend** | React, TypeScript, Vite | `vite.config.ts`, `tsconfig.json`
-| **Backend** | Custom Server / Data Pipelines | `server.ts`, `scheduler.ts`
-| **Database** | SQLite (Local caching for scraped events) | `wusa_collector.db`
-| **Package Manager** | Bun | `bun.lock`
-
-## Getting Started
-
-### Prerequisites
-
-* [Bun](https://bun.sh/)
-* Git
-
-### Installation
-
-1. **Clone the repository:**
-```bash
-git clone https://github.com/mohikaur10-source/Wathive_ai.git
-cd Wathive_ai
-
-```
-
-
-2. **Install dependencies:**
-```bash
-bun install 
-
-```
-
-
-3. **Environment Setup:** Create your environment variables from the provided example.
-
-
-```bash
-cp .env.example .env
-
-```
-
-
-4. **Start the development environment:**
-```bash
-bun run dev
-
-```
-
-
-
-## Team
-
-Built by a collaborative group of University of Waterloo students across different years of study:
-
-* **Armin Zubair**
-* **Isha Saxena**
-* **Mohi Kambo**
-* **Elleena Dowlatram**
-* **Lakshmi Muralidhar**
+Those conversations shaped two features. Saved filters help students find events they care about without checking every club’s social media. Optional buddy matching gives them a way to make plans with another attendee before they arrive.
+How it works
+Imagine you want to try rock climbing, but none of your friends are free this week. Here’s how we designed WatHive to help.
+1. Find an event. Browse your personalized feed, filter for activities you’re interested in and save your preferences for next time.
+2. Check the details and RSVP. You spot a beginner climbing session. Check the time, location, cost and participation requirements, then reserve your spot.
+3. Choose whether you want company. Select “I want to go with someone” to join buddy matching. If you’d prefer to go solo, you’re all set.
+4. Meet a potential buddy. WatHive uses your answers to a short personality quiz to pair you with a compatible student who also signed up for the session and requested a buddy.
+5. Make a plan. Chat privately to decide where to meet. The pairing becomes official once you both confirm.
+What if plans change?
+Your RSVP and your buddy match are separate. That means you can change who you’re going with without giving up your spot.
+If you…	You can…
+Don’t feel like it’s a good match	Request another buddy for the same event.
+Decide to go solo or with a friend	Choose “I no longer need a buddy” and keep your RSVP.
+Can’t make the event	Choose “I’m unable to attend” to cancel your RSVP and end the pairing.
+Team
+Isha Saxena · Lakshmi Muralidhar · Mohi Kambo · Vanshika Bansal

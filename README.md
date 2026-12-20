@@ -1,23 +1,91 @@
-🐝 WatHive
-Find a campus event. Find someone to go with.
+# 🐝 WatHive
 
-WatHive is a working prototype our team built through the University of Waterloo × Google Futures Lab. It brings campus events into one personalized feed and helps Waterloo students meet someone who’s going to the same event.
-<!-- When a public demo is available, add a link here using [Try the WatHive prototype](URL). -->Why we built WatHive
-We interviewed 75 students about what keeps them from attending campus events. 87% said they’d skipped events because they found out too late, missed the announcement entirely, or had no one to go with.
+### Find a campus event. Find someone to go with.
 
-Those conversations shaped two features. Saved filters help students find events they care about without checking every club’s social media. Optional buddy matching gives them a way to make plans with another attendee before they arrive.
-How it works
-Imagine you want to try rock climbing, but none of your friends are free this week. Here’s how we designed WatHive to help.
-1. Find an event. Browse your personalized feed, filter for activities you’re interested in and save your preferences for next time.
-2. Check the details and RSVP. You spot a beginner climbing session. Check the time, location, cost and participation requirements, then reserve your spot.
-3. Choose whether you want company. Select “I want to go with someone” to join buddy matching. If you’d prefer to go solo, you’re all set.
-4. Meet a potential buddy. WatHive uses your answers to a short personality quiz to pair you with a compatible student who also signed up for the session and requested a buddy.
-5. Make a plan. Chat privately to decide where to meet. The pairing becomes official once you both confirm.
-What if plans change?
-Your RSVP and your buddy match are separate. That means you can change who you’re going with without giving up your spot.
-If you…	You can…
-Don’t feel like it’s a good match	Request another buddy for the same event.
-Decide to go solo or with a friend	Choose “I no longer need a buddy” and keep your RSVP.
-Can’t make the event	Choose “I’m unable to attend” to cancel your RSVP and end the pairing.
-Team
-Isha Saxena · Lakshmi Muralidhar · Mohi Kambo · Vanshika Bansal
+**University of Waterloo × Google Futures Lab**
+
+WatHive is a centralized campus event discovery platform that helps University of Waterloo students explore events, connect with like-minded peers and make the most of their university experience.
+
+---
+
+## 💡 Why We Built WatHive
+
+Through interviews with **75 University of Waterloo students**, we discovered that **87% of respondents** skipped campus events for two primary reasons:
+
+- They discovered events too late or never heard about them.
+- They had nobody to attend with.
+
+WatHive was developed to address both barriers through a single, accessible platform.
+
+---
+
+## 🚀 Key Features
+
+### 1. Centralized Event Discovery
+
+- Explore campus events through a personalized feed.
+- Filter events based on individual preferences.
+- Save filters for future searches.
+- Access event details, including pricing, location, timing and participation requirements.
+- RSVP directly through the platform.
+
+### 2. Personality-Based Buddy Matching
+
+- Complete a short personality questionnaire.
+- Request a buddy when registering for an event.
+- Get paired with a compatible student attending the same event.
+- Connect through private messaging.
+- Mutually confirm attendance together or request another match.
+
+---
+
+## 📱 How It Works
+
+Imagine you want to try rock climbing, but none of your friends are available.
+
+Here's how WatHive can help.
+
+1. **Discover an event** — Browse your personalized feed and find a beginner-friendly rock climbing session.
+
+2. **RSVP** — Review the event details and confirm your attendance.
+
+3. **Request a buddy** — Select "I want to go with someone" to participate in buddy matching.
+
+4. **Get matched** — WatHive uses your personality questionnaire responses to pair you with a compatible student attending the same event.
+
+5. **Connect** — Chat privately with your potential buddy and get to know each other.
+
+6. **Confirm your match** — Once both students agree, the pairing is finalized.
+
+7. **Attend together** — Meet your buddy and enjoy the event!
+
+---
+
+## 🔄 What If Plans Change?
+
+WatHive gives students flexibility throughout the matching process.
+
+| Situation | Available Option |
+|---|---|
+| Not compatible with your buddy? | Request another match. |
+| Found a friend to attend with? | Withdraw from buddy matching while keeping your RSVP. |
+| Prefer to attend independently? | Select "I no longer need a buddy." |
+| Unable to attend the event? | Cancel your RSVP and end the pairing. |
+
+---
+
+## 🎯 Our Vision
+
+WatHive aims to make campus involvement more accessible, inclusive and enjoyable by reducing the informational and social barriers that prevent students from participating in university life.
+
+---
+
+## 👥 Meet the Team
+
+- Mohi Kambo
+- Isha Saxena
+- Lakshmi Muralidhar
+- Elleena Dow
+- Armin Zubair
+
+Developed through the **University of Waterloo × Google Futures Lab**.
